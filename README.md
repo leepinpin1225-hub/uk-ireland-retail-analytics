@@ -142,6 +142,23 @@ London stays the only under-served city up to 0.6; the finding disappears only i
 
 I also added realistic data-quality problems on purpose (messy city names, duplicated lines, zero-price test orders, guest checkouts) so the cleaning step has real work to do.
 
+## Data quality scorecard (new)
+
+**Interactive page:** https://leepinpin1225-hub.github.io/#p7 · SQL: `sql/05_data_quality_scorecard.sql` · Data dictionary: `docs/data_dictionary.md`
+
+Every raw table is checked against named rules before it feeds the star schema, and the results go into one table, `dq.scorecard`.
+
+| Dimension | Rule | Result on this dataset |
+|---|---|---|
+| Uniqueness | order_line_id is unique | 2,476 duplicated lines (0.30%), removed in cleaning |
+| Validity | unit_price > 0 | 25 staff test lines, excluded |
+| Completeness | order has a customer | 44,720 guest checkouts (13.08%), mapped to GUEST |
+| Consistency | home_city uses an official name | 4,277 customers (6.11%) in 61 spellings; 0 unmatched after standardising |
+| Integrity | every line, order and return links to its parent | 100% |
+| Business rule | returns ≤ quantity sold, not before the order | 100% |
+
+The issues were planted on purpose in the simulation, so this tests the rules; on real data the same scorecard would run on every load.
+
 ## Pipeline
 
 ```
